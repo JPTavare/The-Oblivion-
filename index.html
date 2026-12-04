@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Oblivion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/x-icon" href="assets/ui/Caelum.jpeg">
+</head><body>
+<main id="menu">
+  <div class="wrap">
+    <header class="logo">
+      <small>Um jogo de cartas</small>
+      <h1>The Oblivion</h1>
+      <p>Escolha seu herói, monte o campo e derrote o rival.</p>
+    </header>
+    <div class="menu-top">
+      <span class="gold-chip" title="Suas moedas"><b data-gold>0</b></span>
+      <button class="btn ghost sm" id="btnShop" type="button">Loja</button>
+      <button class="btn ghost sm" id="btnColl" type="button">Coleção</button>
+    </div>
+    <section style="width:100%">
+      <h2 class="sect-t">Seu herói</h2>
+      <div class="heroes" id="heroPick"></div>
+    </section>
+    <section class="deck-pick">
+      <h2 class="sect-t">Baralho</h2>
+      <div class="deck-row">
+        <select id="deckSel" class="sel" aria-label="Baralho do herói"></select>
+        <button class="btn ghost" id="btnBuild" type="button">Montar baralhos</button>
+      </div>
+      <div class="deck-sum" id="deckSum"></div>
+    </section>
+    <section>
+      <h2 class="sect-t">Herói rival</h2>
+      <div class="diffs" id="rivalPick"></div>
+    </section>
+    <section>
+      <h2 class="sect-t">Dificuldade</h2>
+      <div class="diffs" id="diffPick"></div>
+    </section>
+    <div class="menu-row play-row">
+      <button class="btn big" id="btnPlay" type="button">Jogar contra a IA</button>
+      <button class="btn big ghost" id="btnMp" type="button">Multiplayer</button>
+    </div>
+    <div class="stats-line" id="statsLine"></div>
+    <details class="rules">
+      <summary>Como jogar</summary>
+      <ul>
+        <li><b>Objetivo:</b> reduza a Vida do herói rival (30) a zero.</li>
+        <li><b>Mana:</b> você ganha um cristal por turno, até 10. Cada carta custa mana.</li>
+        <li><b>Jogar cartas:</b> arraste uma carta da mão para o campo (ou toque nela). Magias e Gritos de Guerra com alvo pedem que você escolha um alvo.</li>
+        <li><b>Atacar:</b> arraste um lacaio com brilho verde até um inimigo. Lacaios recém-jogados esperam o próximo turno.</li>
+        <li><b>Provocar</b> obriga os inimigos a atacar esse lacaio primeiro. <b>Investida</b> ataca de imediato. <b>Ímpeto</b> ataca lacaios de imediato. <b>Escudo Divino</b> ignora um dano. <b>Fúria de Vento</b> ataca duas vezes. <b>Roubo de Vida</b> cura seu herói.</li>
+        <li><b>Poder heroico:</b> o botão redondo ao lado do herói, 2 de mana, uma vez por turno.</li>
+        <li><b>Estádio:</b> carta que fica no centro da mesa e afeta os dois jogadores. Só existe um por vez: ao jogar outro, o anterior sai de jogo na hora.</li>
+        <li><b>Condições:</b> <b>Confusão</b> (50% de errar o ataque, dura até o fim do próximo turno do dono), <b>Sangramento</b> (1 de dano ao atacar), <b>Queimadura</b> (1 de dano por turno, 3 turnos) e <b>Envenenamento</b> (1 de dano por turno, até curar). Cura e Silêncio removem as condições.</li>
+        <li><b>Poder:</b> alguns lacaios têm um botão roxo com raio com custo. Gaste mana para usar o efeito, uma vez por turno, até no turno em que ele entra.</li>
+        <li><b>Loja:</b> vitórias dão moedas. Compre pacotes de cartas, abra o pacote grátis do dia e crie cartas que faltam na Coleção. Só dá para montar baralhos com cartas que você tem.</li>
+        <li>Passe o mouse (ou segure o dedo) sobre um lacaio para ver a carta. Clique direito ou Esc cancela uma seleção. Enter encerra o turno.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<div id="builder" hidden>
+  <div class="b-wrap">
+    <header class="b-head">
+      <button class="btn ghost" id="bBack" type="button">← Menu</button>
+      <div class="b-heroes" id="bHeroes" role="group" aria-label="Herói do baralho"></div>
+      <select id="bDeckSel" class="sel" aria-label="Escolher baralho"></select>
+      <button class="btn ghost sm" id="bShop" type="button">Loja</button>
+    </header>
+    <div class="b-tabs-m" id="bViewTabs">
+      <button type="button" data-v="pool" aria-pressed="true">Cartas</button>
+      <button type="button" data-v="deck" aria-pressed="false">Baralho <b id="bCountM">0/30</b></button>
+    </div>
+    <div class="b-main" id="bMain" data-view="pool">
+      <section class="b-pool" aria-label="Cartas disponíveis">
+        <div class="b-filters">
+          <div class="seg" id="bTabs" role="group" aria-label="Origem das cartas"></div>
+          <div class="seg" id="bOwn" role="group" aria-label="Coleção"></div>
+          <div class="seg costs" id="bCosts" role="group" aria-label="Filtrar por custo"></div>
+          <div class="seg" id="bTypes" role="group" aria-label="Filtrar por tipo"></div>
+          <input id="bSearch" class="search" type="search" placeholder="Buscar carta ou efeito" aria-label="Buscar carta">
+          <span class="b-found" id="bFound"></span>
+        </div>
+        <div class="b-hint" id="bHint" hidden>
+          <span><span class="ic-inl" data-ico="bulb"></span> <b>Como montar:</b> <span class="hint-d">clique numa carta (ou arraste para a direita) para adicionar. Clique numa linha da lista para remover.</span><span class="hint-m">toque numa carta para adicionar e na aba Baralho para ver a lista. Segure uma carta para ampliar.</span> Cada carta entra até 2 vezes, lendárias só 1. O baralho precisa de 30 cartas.</span>
+          <button type="button" id="bHintX" aria-label="Fechar dica">✕</button>
+        </div>
+        <div class="b-grid" id="bGrid"></div>
+      </section>
+      <aside class="b-deck" id="bDeckPanel" aria-label="Seu baralho">
+        <input id="bName" class="b-name" maxlength="28" aria-label="Nome do baralho" autocomplete="off">
+        <div class="b-count"><div class="b-num"><b id="bNum">0</b><span>/30</span></div><div class="b-bar"><i id="bFill"></i></div></div>
+        <div class="b-status" id="bStatus"></div>
+        <div class="b-curve" id="bCurve" role="group" aria-label="Curva de mana"></div>
+        <div class="b-types" id="bTypeCnt"></div>
+        <div class="b-list" id="bList"></div>
+        <div class="b-tips" id="bTips"></div>
+        <div class="b-actions">
+          <button class="btn sm" id="bAuto" type="button">Auto-completar</button>
+          <button class="btn sm ghost" id="bClear" type="button">Limpar</button>
+          <button class="btn sm ghost" id="bUndo" type="button" hidden>Desfazer</button>
+          <button class="btn sm ghost" id="bDel" type="button">Excluir</button>
+          <button class="btn full" id="bUse" type="button">Usar este baralho</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <div id="table">
+    <section class="zone foe">
+      <div class="hero-slot" id="slotFoe"></div>
+      <div class="hand foe" id="handFoe"></div>
+      <div class="zside" id="sideFoe"></div>
+    </section>
+    <div class="board foe" id="boardFoe"></div>
+    <div class="midline">
+      <div class="mana-box" id="manaBox" title="Seus cristais de mana"><div class="crystals" id="crystals"></div><span class="num" id="manaNum">0/0</span></div>
+      <div class="turn-lbl" id="turnLbl">Turno 1</div>
+      <div class="stad" id="stadium" role="button" tabindex="0" aria-label="Estádio em jogo"><span class="s-ico" data-ico="stadium"></span><span class="s-name">Sem Estádio</span></div>
+      <button id="endBtn" type="button">Fim do turno</button>
+    </div>
+    <div class="board mine" id="boardMine"></div>
+    <section class="zone mine">
+      <div class="hero-slot" id="slotMine"></div>
+      <div class="hand mine" id="handMine"></div>
+      <div class="zside" id="sideMine"></div>
+    </section>
+    <div id="tools">
+      <button class="tbtn" id="btnMenu" type="button" title="Menu / desistir" aria-label="Menu" data-ico="menu"></button>
+      <button class="tbtn" id="btnMus" type="button" title="Música" aria-label="Música" data-ico="music"></button>
+      <button class="tbtn" id="btnSnd" type="button" title="Som" aria-label="Som" data-ico="sound"></button>
+      <button class="tbtn" id="btnLog" type="button" title="Histórico" aria-label="Histórico" data-ico="scroll"></button>
+    </div>
+    <div id="logp" hidden></div>
+  </div>
+</div>
+
+<div id="preview"></div>
+<svg id="aimsvg"><defs></defs><path id="aimpath" d=""></path><polygon id="aimhead" points="0,-15 24,0 0,15" fill="currentColor"></polygon></svg>
+<canvas id="fx"></canvas>
+<div id="banner"></div>
+<div id="toast"></div>
+
+<div class="overlay" id="mull" hidden>
+  <div class="panel">
+    <h2>Sua mão inicial</h2>
+    <p>Toque nas cartas que quer trocar. A Moeda não pode ser trocada.</p>
+    <div class="mull-row" id="mullRow"></div>
+    <button class="btn" id="mullOk" type="button">Manter</button>
+  </div>
+</div>
+
+<div class="overlay" id="mp" hidden>
+  <div class="panel mp">
+    <h2>Multiplayer</h2>
+    <p class="mp-who">Você joga com <b id="mpWho"></b></p>
+    <p class="mp-no" id="mpNo" hidden>O multiplayer precisa da versão hospedada (GitHub Pages) ou da pasta do projeto. Esta pré-visualização bloqueia conexões externas.</p>
+    <div class="mp-cols">
+      <section>
+        <h3>Criar sala</h3>
+        <p>Você será o anfitrião. Compartilhe o código com um amigo.</p>
+        <button class="btn" id="mpHostBtn" type="button">Criar sala</button>
+        <div class="mp-code" id="mpHostBox" hidden>
+          <span>Código da sala</span>
+          <b id="mpCode">-----</b>
+          <button class="btn sm ghost" id="mpCopy" type="button">Copiar link</button>
+        </div>
+      </section>
+      <section>
+        <h3>Entrar em uma sala</h3>
+        <p>Digite o código que o anfitrião enviou.</p>
+        <input id="mpCodeIn" class="mp-in" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código da sala">
+        <button class="btn" id="mpJoinBtn" type="button">Entrar</button>
+      </section>
+    </div>
+    <p class="mp-status" id="mpStatus" role="status"></p>
+    <div class="menu-row"><button class="btn ghost" id="mpClose" type="button">Voltar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="shop" hidden>
+  <div class="panel shop">
+    <h2>Loja</h2>
+    <div class="coll-top"><span id="shopSum"></span><span class="gold-chip big"><b data-gold>0</b></span></div>
+    <div class="offers">
+      <div class="offer">
+        <div class="pack-art" aria-hidden="true"><span data-ico="pack"></span></div>
+        <h3>Pacote de cartas</h3>
+        <p>5 cartas. Pelo menos 1 rara ou melhor.</p>
+        <small>Comum 70% · Rara 24% · Lendária 6%</small>
+        <button class="btn" id="buyPack" type="button">Comprar · <span class="ic-inl" data-ico="coin"></span> 100</button>
+      </div>
+      <div class="offer free">
+        <div class="pack-art gold" aria-hidden="true"><span data-ico="gift"></span></div>
+        <h3>Pacote diário</h3>
+        <p>Um pacote grátis por dia.</p>
+        <small>Mesmas chances do pacote comum</small>
+        <button class="btn" id="freePack" type="button">Abrir grátis</button>
+      </div>
+    </div>
+    <p class="shop-note">Duplicatas além do limite viram moedas. Cartas que faltam podem ser criadas na Coleção. Vitórias rendem moedas.</p>
+    <div class="menu-row"><button class="btn ghost" id="shopColl" type="button">Coleção</button><button class="btn ghost" id="shopClose" type="button">Fechar</button></div>
+    <button class="linkbtn" id="unlockAll" type="button">Modo teste: liberar todas as cartas</button>
+  </div>
+</div>
+
+<div class="overlay" id="packs" hidden>
+  <div class="panel packs">
+    <h2 id="pkTitle">Pacote de cartas</h2>
+    <p>Toque nas cartas para revelar.</p>
+    <div class="pk-row" id="pkRow"></div>
+    <div class="pk-sum" id="pkSum"></div>
+    <div class="menu-row">
+      <button class="btn" id="pkAll" type="button">Revelar todas</button>
+      <button class="btn" id="pkMore" type="button" hidden>Abrir outro</button>
+      <button class="btn ghost" id="pkDone" type="button" hidden>Concluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="disc" hidden>
+  <div class="panel">
+    <h2>Descobrir</h2>
+    <p>Escolha uma das três cartas.</p>
+    <div class="mull-row" id="discRow"></div>
+  </div>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <div class="panel">
+    <h2 id="endTitle"></h2>
+    <p id="endSub"></p>
+    <p id="endGold" class="end-gold"></p>
+    <div class="menu-row">
+      <button class="btn" id="endAgain" type="button">Jogar de novo</button>
+      <button class="btn ghost" id="endMenu" type="button">Menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pause" hidden>
+  <div class="panel">
+    <h2>Pausa</h2>
+    <div class="snd-box">
+      <label class="snd-row"><span>Música</span><input type="range" id="volMus" min="0" max="100" step="1" aria-label="Volume da música"></label>
+      <label class="snd-row"><span>Efeitos</span><input type="range" id="volSfx" min="0" max="100" step="1" aria-label="Volume dos efeitos"></label>
+      <button class="btn ghost" id="pMusTog" type="button">Música</button>
+    </div>
+    <div class="menu-row">
+      <button class="btn" id="pResume" type="button">Continuar</button>
+      <button class="btn ghost" id="pSurrender" type="button">Desistir</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="coll" hidden>
+  <div class="panel">
+    <h2>Coleção</h2>
+    <div class="coll-top"><span id="collSum"></span><span class="gold-chip"><b data-gold>0</b></span></div>
+    <div class="coll-tabs" id="collTabs"></div>
+    <div class="coll-tabs own" id="collOwn"></div>
+    <div class="coll-wrap"><div class="coll-grid" id="collGrid"></div></div>
+    <button class="btn ghost" id="collClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<script src="assets/art.js"></script>
+<script src="assets/ui-art.js"></script>
+<script src="js/peerjs.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body></html>

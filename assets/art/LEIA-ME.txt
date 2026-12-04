@@ -1,0 +1,3 @@
+Coloque aqui as imagens das cartas, com o nome igual ao id da carta (ex.: javali.jpg).
+Lista de ids em ../../IDS-DAS-CARTAS.txt
+Depois rode: node tools/gerar-art.js
