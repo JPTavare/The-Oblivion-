@@ -217,6 +217,8 @@ const MUS = (() => {
     while (nextT < ctx.currentTime + 0.5) { if (nextT >= ctx.currentTime - 0.05) note(step, nextT); step = (step + 1) % 64; nextT += S; }
   }
   function ramp(v, s) { if (out) { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(v, t + s); } }
+  /* volume da música própria: slider (0-1) x UI_ART.music_gain (0-1, padrão 0.6). Diminua music_gain no ui-art.js para baixar o volume base */
+  const fileVol = () => Math.min(1, Math.max(0, SV.musicVol * (typeof UIA.music_gain === 'number' ? UIA.music_gain : 0.6)));
   function useFile() { return !!UIA.music; }
   function bindUnlock() {
     if (unlockBound) return; unlockBound = true;
@@ -228,7 +230,7 @@ const MUS = (() => {
     try {
       if (useFile()) {
         if (!el) { el = new Audio(String(UIA.music)); el.loop = true; el.preload = 'auto'; }
-        el.volume = Math.min(1, level() * 2);
+        el.volume = fileVol();
         playing = true;
         const pr = el.play(); if (pr && pr.catch) pr.catch(() => { playing = false; bindUnlock(); });
         return;
@@ -251,7 +253,7 @@ const MUS = (() => {
       if (!playing) timer = null;
     } catch (e) { /* sem áudio */ }
   }
-  function setVol(v) { SV.musicVol = Math.min(1, Math.max(0, v)); persist(); try { if (el) el.volume = Math.min(1, level() * 2); else if (out && playing) ramp(level(), 0.1); } catch (e) { /* ok */ } }
+  function setVol(v) { SV.musicVol = Math.min(1, Math.max(0, v)); persist(); try { if (el) el.volume = fileVol(); else if (out && playing) ramp(level(), 0.1); } catch (e) { /* ok */ } }
   function setOn(b) { SV.musicOn = !!b; persist(); if (SV.musicOn) { if (ui.inGame) start(); } else stop(0.4); syncUI(); }
   function syncUI() {
     const b = $('#btnMus'); if (b) { b.innerHTML = ico(SV.musicOn ? 'music' : 'musicoff'); b.setAttribute('aria-pressed', String(SV.musicOn)); b.title = SV.musicOn ? 'Música: ligada' : 'Música: desligada'; }
@@ -1619,10 +1621,14 @@ function mpOpts() {
   const c = Object.assign({}, window.OBLIVION_NET || {});
   let q = null; try { q = new URLSearchParams(location.search).get('peer'); } catch (e) { /* sem URL */ }
   if (q) { const a = q.split(':'); c.host = a[0]; c.port = +a[1] || 9000; c.path = '/'; c.secure = false; }
-  const o = { debug: 0, config: { iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
-    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+  const TU = '528ad537bdeb91d7ac6aa301', TC = 'Enu6dGnIAlxN/yCp';
+  const o = { debug: 2, config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.relay.metered.ca:80' },
+    { urls: 'turn:global.relay.metered.ca:80', username: TU, credential: TC },
+    { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: TU, credential: TC },
+    { urls: 'turn:global.relay.metered.ca:443', username: TU, credential: TC },
+    { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: TU, credential: TC },
   ] } };
   if (c.host) { o.host = c.host; o.port = c.port; o.path = c.path || '/'; o.secure = !!c.secure; }
   return o;
