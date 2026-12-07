@@ -1714,7 +1714,7 @@ function mpOnGuest(m) {
   if (!ui.inGame || g.over || !g.active && g.active !== 0) return;
   let ok = false;
   try {
-    if (MP_ACTS.includes(m.a) && Array.isArray(m.args)) ok = g[m.a](1, ...m.args) !== false;
+    if (MP_ACTS.includes(m.a) && Array.isArray(m.args)) ok = g[m.a](1, ...m.args.map((x) => (typeof x === 'string' ? flipU(x) : x))) !== false; /* o convidado vê o próprio herói como H0: troca H0/H1 para o ponto de vista do anfitrião */
     else if (m.a === 'end' && g.active === 1 && !g.pending) { g.endTurn(1); g.beginTurn(0); ok = true; }
   } catch (err) { console.error(err); }
   if (ok) mpUiPump(); else mpSync();
